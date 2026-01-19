@@ -1,7 +1,7 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useState } from 'react';
-import { todoFormSchema, type TodoFormData } from '@/schema/todoListSchema';
+import { ChangeEvent, FormEvent, useState } from "react";
+import { todoFormSchema, type TodoFormData } from "@/schema/todoListSchema";
 
 interface TodoFormProps {
   onSubmit: (todo: TodoFormData) => void;
@@ -9,11 +9,13 @@ interface TodoFormProps {
 
 export default function TodoForm({ onSubmit }: TodoFormProps) {
   const [formState, setFormState] = useState<TodoFormData>({
-    title: '',
+    title: "",
     completed: false,
   });
 
-  const [errors, setErrors] = useState<Partial<Record<keyof TodoFormData, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof TodoFormData, string>>
+  >({});
 
   const validateField = (name: keyof TodoFormData, value: string | boolean) => {
     // Validar solo un campo específico
@@ -23,7 +25,9 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
     });
 
     if (!result.success) {
-      const fieldError = result.error.issues.find((error) => error.path[0] === name);
+      const fieldError = result.error.issues.find(
+        (error) => error.path[0] === name,
+      );
       if (fieldError) {
         setErrors((prev) => ({ ...prev, [name]: fieldError.message }));
       } else {
@@ -34,19 +38,21 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
     }
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
 
-    const newValue = name === 'completed' ? value === 'true' : value;
+    const newValue = name === "completed" ? value === "true" : value;
 
-    setFormState(prev => ({
+    setFormState((prev) => ({
       ...prev,
       [name]: newValue,
     }));
 
     // Validar el campo que cambió
     validateField(name as keyof TodoFormData, newValue);
-  }
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -67,11 +73,11 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
     // Si pasa la validación, llamar a onSubmit
     onSubmit(formState);
     setFormState({
-      title: '',
+      title: "",
       completed: false,
     });
     setErrors({});
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -80,10 +86,10 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
           Tarea *
         </label>
         <input
-          id='title'
-          name='title'
+          id="title"
+          name="title"
           type="text"
-          className='w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600'
+          className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
           value={formState.title}
           onChange={handleChange}
           placeholder="Escribe tu tarea..."
@@ -98,11 +104,11 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
           Estado
         </label>
         <select
-          id='completed'
-          name='completed'
+          id="completed"
+          name="completed"
           value={formState.completed.toString()}
           onChange={handleChange}
-          className='w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600'
+          className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
         >
           <option value="false">Pendiente</option>
           <option value="true">Completada</option>
@@ -116,7 +122,7 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
         <button
           type="button"
           onClick={() => {
-            setFormState({ title: '', completed: false });
+            setFormState({ title: "", completed: false });
             setErrors({});
           }}
           className="px-4 py-2 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition"
@@ -124,12 +130,12 @@ export default function TodoForm({ onSubmit }: TodoFormProps) {
           Limpiar
         </button>
         <button
-          type='submit'
+          type="submit"
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
         >
           Agregar Tarea
         </button>
       </div>
     </form>
-  )
+  );
 }

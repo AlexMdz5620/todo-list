@@ -1,124 +1,137 @@
 "use client";
 
-import { useState } from 'react';
-import TodoForm from './TodoForm';
-import { /* todoItemSchema, */ type TodoList, type TodoItem as TI } from '@/schema/todoListSchema';
-import TodoItem from './TodoItem';
+import { useState } from "react";
+import TodoForm from "./TodoForm";
+import {
+  /* todoItemSchema, */ type TodoList,
+  type TodoItem as TI,
+} from "@/schema/todoListSchema";
+import TodoItem from "./TodoItem";
 // import z from 'zod';
-import { useTodoStore } from '@/state/todo';
+// import { useTodoStore } from "@/state/todo";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 // const STORAGE_KEY = 'my-todo-app-v1';
 
 export default function TodoList() {
-    const [isOpen, setIsOpen] = useState<boolean>(false);
-    // const [todoList, setTodoList] = useState<TodoList>([]);
-    // const [isLoaded, setIsLoaded] = useState(false);
-    const { todos, addTodo, removeTodo, toggleTodo } = useTodoStore();
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  // const [todoList, setTodoList] = useState<TodoList>([]);
+  // const [isLoaded, setIsLoaded] = useState(false);
+  //   const { /* todos, addTodo, */ removeTodo /* , toggleTodo */ } =
+  //     useTodoStore();
 
-    // useEffect(() => {
-    //     const loadPersistedData = () => {
-    //         const savedData = localStorage.getItem(STORAGE_KEY);
+  const createItem = useMutation(api.functions.todo.create);
+  const todos = useQuery(api.functions.todo.getAll);
+  const toggleTodo = useMutation(api.functions.todo.toggle);
+  const deletedTodo = useMutation(api.functions.todo.deleted);
 
-    //         if (!savedData) {
-    //             setIsLoaded(true);
-    //             return;
-    //         }
+  // useEffect(() => {
+  //     const loadPersistedData = () => {
+  //         const savedData = localStorage.getItem(STORAGE_KEY);
 
-    //         try {
-    //             const parsed = JSON.parse(savedData);
-    //             const validated = z.array(todoItemSchema).safeParse(parsed);
-    //             if (validated.success) setTodoList(validated.data);
-    //         } catch (error) {
-    //             console.error("Error al parsear datos del localStorage", error);
-    //         } finally {
-    //             setIsLoaded(true);
-    //         }
-    //     };
+  //         if (!savedData) {
+  //             setIsLoaded(true);
+  //             return;
+  //         }
 
-    //     loadPersistedData();
-    // }, []);
+  //         try {
+  //             const parsed = JSON.parse(savedData);
+  //             const validated = z.array(todoItemSchema).safeParse(parsed);
+  //             if (validated.success) setTodoList(validated.data);
+  //         } catch (error) {
+  //             console.error("Error al parsear datos del localStorage", error);
+  //         } finally {
+  //             setIsLoaded(true);
+  //         }
+  //     };
 
-    // useEffect(() => {
-    //     if (isLoaded) {
-    //         localStorage.setItem(STORAGE_KEY, JSON.stringify(todoList));
-    //     }
-    // }, [todoList, isLoaded]);
+  //     loadPersistedData();
+  // }, []);
 
-    const handleOpen = () => setIsOpen(!isOpen);
+  // useEffect(() => {
+  //     if (isLoaded) {
+  //         localStorage.setItem(STORAGE_KEY, JSON.stringify(todoList));
+  //     }
+  // }, [todoList, isLoaded]);
 
-    const handleCreateTodo = (formData: Omit<TI, 'id'>) => {
-        addTodo(formData.title)
-        setIsOpen(false);
+  const handleOpen = () => setIsOpen(!isOpen);
 
-        // const data = todoItemSchema.safeParse({
-        //     ...formData,
-        //     id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
-        // });
+  const handleCreateTodo = (formData: Omit<TI, "_id">) => {
+    // addTodo(formData.title);
+    createItem(formData);
+    setIsOpen(false);
 
-        // if (data.success) {
-        //     // setTodoList(prev => [...prev, data.data]);
-        //     addTodo(data.data.title)
-        //     setIsOpen(false);
-        // } else {
-        //     console.error('Error validando tarea:', data.error);
-        // }
-    }
+    // const data = todoItemSchema.safeParse({
+    //     ...formData,
+    //     id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
+    // });
 
-    // const handleDeleteTodo = (id: string) => {
-    //     setTodoList(prev => prev.filter(todo => todo.id !== id));
+    // if (data.success) {
+    //     // setTodoList(prev => [...prev, data.data]);
+    //     addTodo(data.data.title)
+    //     setIsOpen(false);
+    // } else {
+    //     console.error('Error validando tarea:', data.error);
     // }
+  };
 
-    // const handleToggleComplete = (id: string) => {
-    //     setTodoList(prev => prev.map(todo =>
-    //         todo.id === id ? { ...todo, completed: !todo.completed } : todo
-    //     ));
-    // }
+  // const handleDeleteTodo = (id: string) => {
+  //     setTodoList(prev => prev.filter(todo => todo.id !== id));
+  // }
 
-    // if (!isLoaded) return <p className='text-center'>Cargando tareas...</p>;
-    // if (!isHydrated) return <p className='text-center'>Cargando tareas...</p>;
+  // const handleToggleComplete = (id: string) => {
+  //     setTodoList(prev => prev.map(todo =>
+  //         todo.id === id ? { ...todo, completed: !todo.completed } : todo
+  //     ));
+  // }
 
-    return (
-        <>
-            <div className='flex justify-around w-full p-8'>
-                <h1 className='m-5 p-5 text-2xl'>Todo List</h1>
-                <button
-                    className='hover:cursor-pointer hover:bg-gray-700 m-5 p-5 rounded-2xl transition bg-gray-800 text-white'
-                    onClick={handleOpen}
-                >
-                    Nueva Tarea
-                </button>
+  // if (!isLoaded) return <p className='text-center'>Cargando tareas...</p>;
+  // if (!isHydrated) return <p className='text-center'>Cargando tareas...</p>;
+
+  return (
+    <>
+      <div className="flex justify-around w-full p-8">
+        <h1 className="m-5 p-5 text-2xl">Todo List</h1>
+        <button
+          className="hover:cursor-pointer hover:bg-gray-700 m-5 p-5 rounded-2xl transition bg-gray-800 text-white"
+          onClick={handleOpen}
+        >
+          Nueva Tarea
+        </button>
+      </div>
+
+      <div className="w-full max-w-2xl">
+        {todos && todos.length > 0 ? (
+          todos.map((todoItem) => (
+            <TodoItem
+              key={todoItem._id}
+              todoItem={todoItem}
+              onDelete={deletedTodo}
+              onToggleComplete={toggleTodo}
+            />
+          ))
+        ) : (
+          <p className="text-center text-gray-500">Aún no hay tareas</p>
+        )}
+      </div>
+
+      {isOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold">Nueva Tarea</h2>
+              <button
+                onClick={handleOpen}
+                className="hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition"
+              >
+                ✕
+              </button>
             </div>
-
-            <div className='w-full max-w-2xl'>
-                {todos.length > 0
-                    ? todos.map(todoItem => (
-                        <TodoItem
-                            key={todoItem.id}
-                            todoItem={todoItem}
-                            onDelete={removeTodo}
-                            onToggleComplete={toggleTodo}
-                        />
-                    ))
-                    : <p className='text-center text-gray-500'>Aún no hay tareas</p>
-                }
-            </div>
-
-            {isOpen && (
-                <div className='fixed inset-0 bg-black/50 flex items-center justify-center p-4'>
-                    <div className='bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md'>
-                        <div className='flex justify-between items-center mb-4'>
-                            <h2 className='text-xl font-semibold'>Nueva Tarea</h2>
-                            <button
-                                onClick={handleOpen}
-                                className='hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition'
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <TodoForm onSubmit={handleCreateTodo} />
-                    </div>
-                </div>
-            )}
-        </>
-    )
+            <TodoForm onSubmit={handleCreateTodo} />
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
