@@ -8,7 +8,6 @@ export const todoItemSchema = z.object({
 
 export const todoFormSchema = z.object({
   title: z.string().min(1, { message: "La tarea no puede ir vacía" }),
-  completed: z.boolean(),
 });
 
 export type TodoItem = z.infer<typeof todoItemSchema>;
