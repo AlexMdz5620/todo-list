@@ -8,6 +8,21 @@ export const create = mutation({
     const currentUser = await getCurrentUser(ctx);
     if (!currentUser) throw new Error("No autenticado");
 
+    // 1. Contar cuántos todos tiene el usuario actualmente
+    const userTodos = await ctx.db
+      .query("todos")
+      .withIndex("by_userId", (q) => q.eq("userId", currentUser._id))
+      .collect();
+
+    // 2. Aplicar la regla de negocio: ¿Límite alcanzado y NO es Pro?
+    const LIMIT = 5;
+    if (userTodos.length >= LIMIT && !currentUser.isPro) {
+      return {
+        msg: "Límite alcanzado",
+        error: ["Debes ser Pro para crear más de 5 tareas."],
+      };
+    }
+
     try {
       await ctx.db.insert("todos", {
         title,
@@ -16,7 +31,7 @@ export const create = mutation({
         createdAt: Date.now(),
       });
       return {
-        msg: "",
+        msg: "Tarea creada con éxito",
         error: [],
       };
     } catch (error) {
@@ -32,7 +47,10 @@ export const getAll = query({
   args: {},
   handler: async (ctx) => {
     const currentUser = await getCurrentUser(ctx);
-    if (!currentUser) throw new Error("No autenticado");
+    if (!currentUser) {
+      console.log("getAll: Usuario no autenticado aún");
+      return null;
+    }
 
     return await ctx.db
       .query("todos")

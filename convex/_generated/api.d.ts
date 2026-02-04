@@ -10,8 +10,10 @@
 
 import type * as _utils_withUser from "../_utils/withUser.js";
 import type * as functions_auth from "../functions/auth.js";
+import type * as functions_stripe from "../functions/stripe.js";
 import type * as functions_todo from "../functions/todo.js";
 import type * as functions_user from "../functions/user.js";
+import type * as http from "../http.js";
 
 import type {
   ApiFromModules,
@@ -22,8 +24,10 @@ import type {
 declare const fullApi: ApiFromModules<{
   "_utils/withUser": typeof _utils_withUser;
   "functions/auth": typeof functions_auth;
+  "functions/stripe": typeof functions_stripe;
   "functions/todo": typeof functions_todo;
   "functions/user": typeof functions_user;
+  http: typeof http;
 }>;
 
 /**

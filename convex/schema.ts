@@ -12,14 +12,28 @@ export default defineSchema({
     // Marca de tiempo de última actualización desde Clerk
     lastSyncedAt: v.number(),
     isActive: v.boolean(),
+
+    stripeCustomerId: v.optional(v.string()), // ID del cliente en Stripe
+    isPro: v.boolean(), // Switch rápido para saber si es Pro
   })
     .index("by_clerkUserId", ["clerkUserId"]) // Búsqueda rápida por ID de Clerk
+    .index("by_stripeCustomerId", ["stripeCustomerId"])
     .index("by_role", ["role"]), // Útil si necesitas listar todos los admins
+
+  // Tabla para registrar los detalles del pago/suscripción
+  subscriptions: defineTable({
+    userId: v.id("users"),
+    stripeSubscriptionId: v.string(), // ID de la suscripción o del Checkout Session
+    status: v.string(), // 'complete', 'active', 'canceled', etc.
+    planType: v.literal("pro_lifetime"), // Por si a futuro agregas más planes
+  })
+    .index("by_userId", ["userId"])
+    .index("by_stripeSubscriptionId", ["stripeSubscriptionId"]),
 
   todos: defineTable({
     title: v.string(),
     completed: v.boolean(),
-    // Relación con el usuario usando el Clerk ID o un ID de referencia (ver abajo)
+    // Relación con el usuario usando el Clerk ID o un ID de referencia
     userId: v.id("users"),
     // createdAt y updatedAt son buenas prácticas
     createdAt: v.number(),

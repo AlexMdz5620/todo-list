@@ -42,6 +42,7 @@ export const syncUser = mutation({
         ...userData,
         role: "user", // Rol por defecto
         isActive: true, // Activo por defecto
+        isPro: false, // No es Pro por defecto
       });
       return { ...userData, _id: newUserId, role: "user" as const };
     }
@@ -60,7 +61,22 @@ export const getAllUsers = query({
       throw new Error("Requiere rol de administrador");
     }
 
-    return ctx.db.query("users").collect();
+    const users = await ctx.db.query("users").collect();
+
+    const usersWithSub = await Promise.all(
+      users.map(async (user) => {
+        const subscription = await ctx.db
+          .query("subscriptions")
+          .withIndex("by_userId", (q) => q.eq("userId", user._id))
+          .first(); // Traemos la más reciente
+
+        return {
+          ...user,
+          subscription, // Esto será el objeto de la tabla 'subscriptions' o null
+        };
+      }),
+    );
+    return usersWithSub;
   },
 });
 

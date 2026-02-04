@@ -2,7 +2,7 @@
 
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
-import { ShieldBan, Trash2, Users } from "lucide-react";
+import { /* ShieldBan, */ Trash2, Users } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -31,7 +31,7 @@ export default function MetricsProfiles() {
   const I = useQuery(api.functions.auth.getCurrentUserQuery);
   const users = useQuery(api.functions.user.getAllUsers);
 
-  const toggleBlock = useMutation(api.functions.user.blockUser);
+  // const toggleBlock = useMutation(api.functions.user.blockUser);
   const deleteUser = useMutation(api.functions.user.deletUser);
 
   const activeCount =
@@ -94,18 +94,15 @@ export default function MetricsProfiles() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="text-muted-foreground">
-                    First Name
-                  </TableHead>
-                  <TableHead className="text-muted-foreground">
-                    Last Name
-                  </TableHead>
+                  <TableHead className="text-muted-foreground">User</TableHead>
                   <TableHead className="text-muted-foreground">Email</TableHead>
-                  <TableHead className="text-muted-foreground">Rol</TableHead>
+                  <TableHead className="text-muted-foreground">
+                    Plan/Status
+                  </TableHead>
                   <TableHead className="text-muted-foreground">
                     Status
                   </TableHead>
-                  <TableHead className="text-right text-muted-foreground">
+                  <TableHead className="text-center text-muted-foreground">
                     Actions
                   </TableHead>
                 </TableRow>
@@ -115,27 +112,52 @@ export default function MetricsProfiles() {
                   usersWithoutI.map((user) => (
                     <TableRow key={user._id}>
                       <TableCell className="font-medium text-foreground">
-                        {user.name}
-                      </TableCell>
-                      <TableCell className="text-foreground">
-                        {user.lastName}
+                        {user.name} {user.lastName}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {user.email}
                       </TableCell>
+
+                      <TableCell>
+                        {user.isPro ? (
+                          <div className="flex flex-col gap-1">
+                            <Badge className="w-fit bg-indigo-600 text-white">
+                              PRO Lifetime
+                            </Badge>
+                            {user.subscription && (
+                              <span className="text-[10px] text-muted-foreground font-mono">
+                                ID:{" "}
+                                {user.subscription.stripeSubscriptionId.slice(
+                                  -8,
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="text-muted-foreground"
+                          >
+                            Free Tier
+                          </Badge>
+                        )}
+                      </TableCell>
+
                       <TableCell className="text-muted-foreground">
                         {user.role === "admin" ? "Admin" : "User"}
                       </TableCell>
-                      <TableCell>
+
+                      {/* <TableCell>
                         <Badge
                           variant={user.isActive ? "secondary" : "destructive"}
                         >
                           {user.isActive ? "Active" : "Blocked"}
                         </Badge>
-                      </TableCell>
+                      </TableCell> */}
+
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Button
+                          {/* <Button
                             variant="outline"
                             size="sm"
                             onClick={() => toggleBlock({ id: user._id })}
@@ -143,7 +165,7 @@ export default function MetricsProfiles() {
                           >
                             <ShieldBan className="h-4 w-4" />
                             {user.isActive ? "Block" : "Unblock"}
-                          </Button>
+                          </Button> */}
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button variant="destructive" size="sm">
