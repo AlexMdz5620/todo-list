@@ -1,6 +1,10 @@
 import { CheckSquare } from "lucide-react";
 
-export function Footer() {
+interface FooterProps {
+  copyright: string;
+}
+
+export function Footer({ copyright }: FooterProps) {
   return (
     <footer className="border-t border-border bg-background py-12">
       <div className="container mx-auto px-4 md:px-6">
@@ -11,7 +15,7 @@ export function Footer() {
           </div>
 
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Taskly. All rights reserved.
+            © {new Date().getFullYear()} {copyright}
           </p>
         </div>
       </div>

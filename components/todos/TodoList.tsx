@@ -16,8 +16,16 @@ export default function TodoList() {
   const [error, setError] = useState<string | null>(null);
 
   const user = useQuery(api.functions.auth.getCurrentUserQuery);
-  const createItem = useMutation(api.functions.todo.create);
   const todos = useQuery(api.functions.todo.getAll);
+
+  const planSettings = useQuery(
+    api.functions.plans.getPlanSettings,
+    user?.plan ? { planName: user.plan } : "skip",
+  );
+
+  console.log(planSettings);
+
+  const createItem = useMutation(api.functions.todo.create);
   const toggleTodo = useMutation(api.functions.todo.toggle);
   const deletedTodo = useMutation(api.functions.todo.deleted);
 
@@ -34,6 +42,12 @@ export default function TodoList() {
   // Si llegamos aquí y user o todos son null, es que Clerk se desconectó
   // o estamos en medio de la redirección.
   if (!user || todos === null) return <div>Redirigiendo a sesión...</div>;
+
+  console.log(planSettings);
+
+  const todoLength = todos?.length;
+  const MAX_LIMIT = planSettings?.maxTasks ?? 5;
+  const hasReachedLimit = todoLength >= MAX_LIMIT;
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -74,10 +88,6 @@ export default function TodoList() {
     ? todos.filter((todo) => todo.completed).length
     : 0;
 
-  const todoLength = todos?.length;
-
-  const hasReachedLimit = todos.length >= 5 && !user.isPro;
-
   return (
     <main className="container mx-auto px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-2xl">
@@ -92,43 +102,36 @@ export default function TodoList() {
         </div>
         {/* Formulario */}
         {hasReachedLimit ? (
-          <div className="flex flex-row justify-between p-4 mb-4 border border-yellow-400 bg-yellow-50 rounded-lg">
+          <div className="flex flex-col sm:flex-row justify-between items-center p-4 mb-4 border border-yellow-400 bg-yellow-50 rounded-lg gap-4">
             <div className="flex flex-col">
-              <p className="text-yellow-700">You&apos;ve reached the</p>
-              <p className="text-yellow-700">limit of the free version!</p>
+              <p className="text-yellow-700 font-bold">Limit reached!</p>
+              <p className="text-yellow-700 text-sm">
+                Your <strong>{user.plan}</strong> plan only allows {MAX_LIMIT}{" "}
+                tasks.
+              </p>
             </div>
             <UpgradeButton />
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex-col">
-            <div className="mb-6 flex gap-3 ">
+          <form onSubmit={handleSubmit} className="flex-col mb-6">
+            <div className="flex gap-3">
               <Input
                 placeholder="Add a new task..."
-                id="title"
-                name="title"
-                type="text"
-                className="h-12 bg-card text-foreground placeholder:text-muted-foreground"
+                className="h-12 bg-card"
                 value={title}
                 onChange={handleChange}
               />
-              <Button
-                type="submit"
-                // disabled={!user || !title.trim()}
-                /* onClick={addTodo} */
-                size="lg"
-                className="h-12 px-6 cursor-pointer"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add
+              <Button type="submit" size="lg" className="h-12 px-6">
+                <Plus className="mr-2 h-4 w-4" /> Add
               </Button>
             </div>
-
-            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
           </form>
         )}
-        {/* Lugar de los ToDos */}
+
+        {/* Lista de ToDos */}
         <div className="space-y-3">
-          {todos && todos.length > 0 ? (
+          {todoLength > 0 ? (
             todos.map((todoItem) => (
               <TodoItem
                 key={todoItem._id}
@@ -153,6 +156,8 @@ export default function TodoList() {
             <ProgresBar
               completedCount={completedCount}
               todoLength={todoLength}
+              maxLimit={MAX_LIMIT}
+              isPro={user.isPro}
             />
           )}
         </div>

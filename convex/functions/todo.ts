@@ -9,17 +9,25 @@ export const create = mutation({
     if (!currentUser) throw new Error("No autenticado");
 
     // 1. Contar cuántos todos tiene el usuario actualmente
+    const planSetting = await ctx.db
+      .query("planSettings")
+      .withIndex("by_planName", (q) => q.eq("planName", currentUser.plan))
+      .unique();
+
+    // 2. Aplicar la regla de negocio: ¿Límite alcanzado y NO es Pro?
+    const MAX_LIMIT = planSetting?.maxTasks ?? 5;
+
     const userTodos = await ctx.db
       .query("todos")
       .withIndex("by_userId", (q) => q.eq("userId", currentUser._id))
       .collect();
 
-    // 2. Aplicar la regla de negocio: ¿Límite alcanzado y NO es Pro?
-    const LIMIT = 5;
-    if (userTodos.length >= LIMIT && !currentUser.isPro) {
+    if (userTodos.length >= MAX_LIMIT) {
       return {
         msg: "Límite alcanzado",
-        error: ["Debes ser Pro para crear más de 5 tareas."],
+        error: [
+          `Tu plan ${currentUser.plan} solo permite hasta ${MAX_LIMIT} tareas.`,
+        ],
       };
     }
 

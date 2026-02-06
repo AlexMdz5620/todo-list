@@ -18,7 +18,7 @@ export const createCheckoutSession = action({
       payment_method_types: ["card"],
       line_items: [
         {
-          price: "price_1Sv3yPFKHWz37QLuZlApmugc",
+          price: "price_1SxZ7QFKHWz37QLuLQ9QIeGu",
           quantity: 1,
         },
       ],
@@ -92,6 +92,7 @@ export const upgradeUserToPro = internalMutation({
     await ctx.db.patch(userId, {
       isPro: true,
       stripeCustomerId: stripeCustomerId,
+      plan: "Pro",
     });
 
     await ctx.db.insert("subscriptions", {

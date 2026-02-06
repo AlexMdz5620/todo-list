@@ -1,7 +1,18 @@
 import { v } from "convex/values";
-import { mutation, query } from "../_generated/server";
+import {
+  action,
+  internalMutation,
+  mutation,
+  query,
+} from "../_generated/server";
 import { getCurrentUser } from "./auth";
 import { Doc } from "../_generated/dataModel";
+import { createClerkClient } from "@clerk/backend";
+import { api, internal } from "../_generated/api";
+
+const clerkClient = createClerkClient({
+  secretKey: process.env.CLERK_SECRET_KEY,
+});
 
 export const syncUser = mutation({
   args: {
@@ -40,6 +51,7 @@ export const syncUser = mutation({
       // 3. Si es nuevo, crear con rol por defecto 'user'
       const newUserId = await ctx.db.insert("users", {
         ...userData,
+        plan: "Starter",
         role: "user", // Rol por defecto
         isActive: true, // Activo por defecto
         isPro: false, // No es Pro por defecto
@@ -123,16 +135,70 @@ export const blockUser = mutation({
   },
 });
 
-export const deletUser = mutation({
-  args: { id: v.id("users") },
-  handler: async (ctx, { id }) => {
-    const currentUser = await getCurrentUser(ctx);
-    if (!currentUser) throw new Error("No autenticado");
+export const adminDeleteUser = action({
+  args: {
+    userId: v.id("users"), // ID de Convex
+    clerkUserId: v.string(), // ID de Clerk
+  },
+  handler: async (ctx, { userId, clerkUserId }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("No autenticado");
 
-    if (currentUser.role !== "admin") {
-      throw new Error("Requiere rol de administrador");
+    const currentUser = await ctx.runQuery(
+      api.functions.auth.getCurrentUserQuery,
+    );
+
+    if (!currentUser) {
+      throw new Error(
+        "No se encontró el perfil del usuario en la base de datos",
+      );
     }
 
-    await ctx.db.delete("users", id);
+    // LÓGICA DE SEGURIDAD ACTUALIZADA:
+    // El 'subject' en Convex es el ID de Clerk del usuario actual
+    const isOwner = identity.subject === clerkUserId;
+    const isAdmin = currentUser.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      throw new Error("No tienes permisos para eliminar esta cuenta");
+    }
+
+    try {
+      // 1. Borramos en Clerk
+      await clerkClient.users.deleteUser(clerkUserId);
+
+      // 2. Limpiamos Convex (usando la internalMutation que ya tienes)
+      await ctx.runMutation(
+        internal.functions.user.internalCleanupAfterDelete,
+        {
+          userId: userId,
+        },
+      );
+
+      return { success: true };
+    } catch (error) {
+      console.error("Error al eliminar usuario:", error);
+      throw new Error("No se pudo completar la eliminación");
+    }
+  },
+});
+
+export const internalCleanupAfterDelete = internalMutation({
+  args: { userId: v.id("users") },
+  handler: async (ctx, { userId }) => {
+    // Aquí mueves tu lógica de limpieza que ya tenías
+    const todos = await ctx.db
+      .query("todos")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
+    for (const t of todos) await ctx.db.delete(t._id);
+
+    const subs = await ctx.db
+      .query("subscriptions")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
+    for (const s of subs) await ctx.db.delete(s._id);
+
+    await ctx.db.delete(userId);
   },
 });

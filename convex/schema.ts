@@ -13,6 +13,7 @@ export default defineSchema({
     lastSyncedAt: v.number(),
     isActive: v.boolean(),
 
+    plan: v.string(),
     stripeCustomerId: v.optional(v.string()), // ID del cliente en Stripe
     isPro: v.boolean(), // Switch rápido para saber si es Pro
   })
@@ -29,6 +30,11 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_stripeSubscriptionId", ["stripeSubscriptionId"]),
+
+  planSettings: defineTable({
+    planName: v.string(), // "Starter", "Pro", etc.
+    maxTasks: v.number(), // El límite dinámico
+  }).index("by_planName", ["planName"]),
 
   todos: defineTable({
     title: v.string(),

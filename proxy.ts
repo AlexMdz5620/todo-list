@@ -3,6 +3,8 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 // Definir qué rutas son públicas
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/studio",
+  "/pricing",
   "sign-in(.*)", // Permite todas las subrutas de sign-in
   "sign-un(.*)", // Permite todas las subrutas de sign-up
 ]);

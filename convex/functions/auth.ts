@@ -8,7 +8,7 @@ export async function getCurrentUser(ctx: QueryCtx) {
   const identity = await ctx.auth.getUserIdentity();
 
   if (!identity) {
-    console.log("❌ No hay identidad de Clerk");
+    // console.log("❌ No hay identidad de Clerk");
     return null;
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { useMutation, useQuery } from "convex/react";
-import { /* ShieldBan, */ Trash2, Users } from "lucide-react";
+import { useQuery } from "convex/react";
+import { Users } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,27 +12,11 @@ import {
   TableRow,
 } from "../ui/table";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTrigger,
-} from "../ui/alert-dialog";
-import {
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@radix-ui/react-alert-dialog";
+import { DeleteUserButton } from "./DeleteUserButton";
 
 export default function MetricsProfiles() {
   const I = useQuery(api.functions.auth.getCurrentUserQuery);
   const users = useQuery(api.functions.user.getAllUsers);
-
-  // const toggleBlock = useMutation(api.functions.user.blockUser);
-  const deleteUser = useMutation(api.functions.user.deletUser);
 
   const activeCount =
     users &&
@@ -147,51 +131,13 @@ export default function MetricsProfiles() {
                         {user.role === "admin" ? "Admin" : "User"}
                       </TableCell>
 
-                      {/* <TableCell>
-                        <Badge
-                          variant={user.isActive ? "secondary" : "destructive"}
-                        >
-                          {user.isActive ? "Active" : "Blocked"}
-                        </Badge>
-                      </TableCell> */}
-
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          {/* <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => toggleBlock({ id: user._id })}
-                            className="bg-transparent"
-                          >
-                            <ShieldBan className="h-4 w-4" />
-                            {user.isActive ? "Block" : "Unblock"}
-                          </Button> */}
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="destructive" size="sm">
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Delete
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Delete User</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Are you sure you want to delete {user.name}{" "}
-                                  {user.lastName}? This action cannot be undone.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => deleteUser({ id: user._id })}
-                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                >
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                          <DeleteUserButton
+                            userId={user._id}
+                            clerkUserId={user.clerkUserId}
+                            userName={`${user.name} ${user.lastName}`}
+                          />
                         </div>
                       </TableCell>
                     </TableRow>

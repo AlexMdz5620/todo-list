@@ -8,6 +8,7 @@ import { Tabs, TabsContent } from "@radix-ui/react-tabs";
 import { useQuery } from "convex/react";
 import MetricsProfiles from "./MetricsProfiles";
 import { Loader2, User, Users } from "lucide-react";
+import { DeleteUserButton } from "./DeleteUserButton";
 
 export default function TabsProfile() {
   const user = useQuery(api.functions.auth.getCurrentUserQuery);
@@ -61,6 +62,18 @@ export default function TabsProfile() {
           <TabsContent value="profile">
             <CardProfile />
             <AccountStatistics />
+            <div className="mt-10 border-t pt-6">
+              <h3 className="text-lg font-medium text-red-600">Danger Zone</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Once you delete your account, there is no going back.
+              </p>
+              <DeleteUserButton
+                userId={user._id}
+                clerkUserId={user.clerkUserId}
+                isSelf
+                variant="destructive"
+              />
+            </div>
           </TabsContent>
           <TabsContent value="users">
             <MetricsProfiles />

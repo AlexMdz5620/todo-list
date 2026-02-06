@@ -26,4 +26,28 @@ http.route({
   }),
 });
 
+http.route({
+  path: "/sanity-webhook",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    try {
+      const body = await request.json();
+
+      // Asumimos que Sanity envía 'name' y 'maxTasks'
+      if (body.name && body.maxTasks !== undefined) {
+        const cleanPlanName = body.name.replace(/^"|"$/g, "").trim();
+
+        await ctx.runMutation(api.functions.plans.updatePlanSettings, {
+          planName: cleanPlanName,
+          maxTasks: body.maxTasks,
+        });
+      }
+      return new Response("OK", { status: 200 });
+    } catch (error) {
+      console.error("Sanity Webhook error:", error);
+      return new Response("Error", { status: 400 });
+    }
+  }),
+});
+
 export default http;
