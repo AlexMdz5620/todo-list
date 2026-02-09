@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fullstack Task Manager (Práctica Académica)
 
-## Getting Started
+Este es un proyecto de gestión de tareas con suscripciones, diseñado como práctica para dominar la sincronización de servicios externos (Webhooks) y bases de datos en tiempo real.
 
-First, run the development server:
+> ⚠️ **IMPORTANTE:** Este proyecto es **exclusivamente para fines educativos**. Aunque está desplegado y cuenta con integración de Stripe, el sistema está configurado en **Modo de Prueba (Test Mode)**. Por favor, **no utilices tarjetas de crédito reales** ni realices pagos verdaderos.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Stack Tecnológico
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Frontend:** Next.js (App Router)
+- **Backend & DB:** Convex (Real-time)
+- **Autenticación:** Clerk
+- **CMS (Planes):** Sanity
+- **Pagos:** Stripe
+- **Estilos:** Tailwind CSS
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🏗️ Arquitectura General
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El sistema opera como un ecosistema sincronizado:
 
-## Learn More
+- **Auth (Clerk):** Gestiona el acceso y perfiles. Se sincroniza con Convex mediante Webhooks.
+- **CMS (Sanity):** Define la configuración de los planes (límites de tareas). Actualiza Convex vía Webhooks.
+- **Pagos (Stripe):** Controla las suscripciones Pro.
+- **Backend (Convex):** Actúa como el orquestador central, permitiendo crear, editar y **eliminar la cuenta del usuario** de forma integral (limpiando datos en Convex y eliminando la identidad en Clerk mediante el Backend SDK).
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Instalación Local
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1.  Clona el repositorio.
+2.  Instala dependencias: `npm install`.
+3.  Configura las variables de entorno (`.env.local`) con tus llaves de Clerk, Sanity y Convex.
+4.  Inicia el entorno de desarrollo de Convex: `npx convex dev`.
+5.  Corre la app: `npm run dev`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🤝 Agradecimientos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Este proyecto fue desarrollado como parte de un proceso de formación y crecimiento profesional. Un agradecimiento especial a:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Korian Digital Valley:** Por ser el catalizador de aprendizaje y por su labor como asociación civil sin fines de lucro dedicada a impulsar el talento tecnológico. Su visión de democratizar el acceso a la educación técnica de alto nivel ha sido fundamental para el desarrollo de este proyecto.
+- **Galaxy Technology:** Por el respaldo técnico y por fomentar una cultura de excelencia en el desarrollo de software que se refleja en cada desafío superado durante este bootcamp.
+
+Gracias por brindar las herramientas y el ecosistema necesarios para convertir líneas de código en soluciones reales.
